@@ -1,0 +1,33 @@
+// ===== Date table =====
+Date =
+ADDCOLUMNS(
+    CALENDAR(DATE(2022,1,1), DATE(2025,12,31)),
+    "Year", YEAR([Date]),
+    "Quarter", "Q" & QUARTER([Date]),
+    "Month No", MONTH([Date]),
+    "Month", FORMAT([Date], "MMM"),
+    "Year-Month", FORMAT([Date], "YYYY-MM")
+)
+// Relationship: Date[Date] (1) -> Superstore[Order Date] (*)
+// Mark Date as the date table. Sort Month by Month No.
+
+// ===== Core measures =====
+Total Sales = SUM(Superstore[Sales])
+Total Profit = SUM(Superstore[Profit])
+Total Quantity = SUM(Superstore[Quantity])
+Total Orders = DISTINCTCOUNT(Superstore[Order ID])
+Total Customers = DISTINCTCOUNT(Superstore[Customer ID])
+Profit Margin % = DIVIDE([Total Profit], [Total Sales])
+Avg Discount % = AVERAGE(Superstore[Discount])
+Avg Order Value = DIVIDE([Total Sales], [Total Orders])
+Avg Shipping Days = AVERAGEX(Superstore, DATEDIFF(Superstore[Order Date], Superstore[Ship Date], DAY))
+
+// ===== Time intelligence =====
+Sales PY = CALCULATE([Total Sales], SAMEPERIODLASTYEAR('Date'[Date]))
+Sales YoY % = DIVIDE([Total Sales] - [Sales PY], [Sales PY])
+Profit PY = CALCULATE([Total Profit], SAMEPERIODLASTYEAR('Date'[Date]))
+Profit YoY % = DIVIDE([Total Profit] - [Profit PY], [Profit PY])
+Sales YTD = TOTALYTD([Total Sales], 'Date'[Date])
+
+// ===== Conditional formatting helper =====
+Profit Color = IF([Total Profit] < 0, "#FD625E", "#01B8AA")
